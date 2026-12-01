@@ -1,6 +1,7 @@
 import { DEVICE_FILTERS, UsbBridge, switchUvcToBulk } from "./usb-transport.js";
 import { Camera, basename, formatBytes } from "./camera.js";
 import { H264Player, hasIdr, splitAnnexB } from "./h264-player.js";
+import { DaydreamController } from "./daydream-controller.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -26,6 +27,8 @@ const els = {
   photoDevice: $("photo-device"),
   photoLocal: $("photo-local"),
   volumeShutter: $("volume-shutter"),
+  daydreamConnect: $("daydream-connect"),
+  daydreamStatus: $("daydream-status"),
   recordFormat: $("record-format"),
   recordLocal: $("record-local"),
   recordCamera: $("record-camera"),
@@ -69,6 +72,8 @@ const state = {
   videoFrames: 0,
   audioFrames: 0,
   files: [],
+  daydream: null,
+  daydreamConnecting: false,
 };
 
 let toastTimer = null;
@@ -186,6 +191,8 @@ function updateButtons() {
   els.refreshFiles.disabled = !connected;
   els.applySettings.disabled = !connected;
   els.recordFormat.disabled = localRecording || state.cameraRec;
+  els.daydreamConnect.disabled = state.daydreamConnecting;
+  els.daydreamConnect.textContent = state.daydream ? "断开 Daydream" : "连接 Daydream";
 
   els.recordLocal.textContent = localRecording ? "停止录像" : "开始录像";
   els.recordLocal.classList.toggle("recording", localRecording);
@@ -715,6 +722,53 @@ function handleVolumeShutter(event) {
   takeDevicePhoto();
 }
 
+async function connectDaydreamController() {
+  if (state.daydream) {
+    disconnectDaydreamController();
+    return;
+  }
+  if (state.daydreamConnecting) return;
+
+  state.daydreamConnecting = true;
+  updateButtons();
+  els.daydreamStatus.textContent = "正在连接…";
+
+  const controller = new DaydreamController();
+  controller.onAppButton = () => {
+    if (!state.camera || els.photoDevice.disabled) return;
+    log("Daydream Controller：检测到 App button，拍照。");
+    takeDevicePhoto();
+  };
+  controller.onDisconnect = () => {
+    if (state.daydream !== controller) return;
+    state.daydream = null;
+    els.daydreamStatus.textContent = "未连接";
+    updateButtons();
+    log("Daydream Controller 已断开。", "warn");
+  };
+
+  try {
+    await controller.connect();
+    state.daydream = controller;
+    els.daydreamStatus.textContent = controller.device?.name || "已连接";
+    log("Daydream Controller 已连接。按下 App button 拍照。");
+  } catch (error) {
+    els.daydreamStatus.textContent = "未连接";
+    log(`Daydream Controller 连接失败：${error.message}`, "error");
+    toast(`Daydream 连接失败：${error.message}`);
+  } finally {
+    state.daydreamConnecting = false;
+    updateButtons();
+  }
+}
+
+function disconnectDaydreamController() {
+  state.daydream?.disconnect();
+  state.daydream = null;
+  els.daydreamStatus.textContent = "未连接";
+  updateButtons();
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  Local recording
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1171,6 +1225,7 @@ function bootstrap() {
     runAction(els.stopPreview, stopPreview)
   );
   els.photoDevice.addEventListener("click", takeDevicePhoto);
+  els.daydreamConnect.addEventListener("click", connectDaydreamController);
   document.addEventListener("keydown", handleVolumeShutter);
   els.photoLocal.addEventListener("click", () =>
     runAction(els.photoLocal, takeScreenshot)

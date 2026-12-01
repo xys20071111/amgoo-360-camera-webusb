@@ -74,6 +74,8 @@
             <input id="volume-shutter" type="checkbox" checked aria-describedby="shutter-hint">
             <span>音量下键拍照</span>
           </label>
+          <button id="daydream-connect" class="btn" type="button">连接 Daydream</button>
+          <span id="daydream-status" class="muted" role="status">未连接</span>
           <span class="sep" aria-hidden="true"></span>
           <label class="field inline" for="record-format">
             <span>本地录像格式</span>
@@ -86,7 +88,7 @@
           <button id="record-camera" class="btn" type="button" disabled>相机录像</button>
         </div>
         <p id="shutter-hint" class="muted shutter-hint">
-          自拍杆音量键仅在浏览器把按键事件交给网页时可用；Android 若仍调节系统音量，请使用页面拍照按钮或支持快门键的遥控器。
+          自拍杆音量键仅在浏览器把按键事件交给网页时可用。连接 Daydream Controller 后，按 App button 可拍照；这需要浏览器支持 Web Bluetooth。
         </p>
       </section>
 

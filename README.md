@@ -1,7 +1,7 @@
 # AMGOO 360 WebUSB 控制台
 
 在 Chrome / Edge（桌面或 Android Chrome）里通过 **WebUSB** 直接控制 AMGOO（VPai 方案）360 相机：
-实时 H.264 预览、相机拍照、自拍杆音量键拍照、视频截图、本地录像、相机端录像、文件列表与下载。
+实时 H.264 预览、相机拍照、Daydream 控制器拍照、自拍杆音量键拍照、视频截图、本地录像、相机端录像、文件列表与下载。
 
 不需要安装 Python 网关，也不需要把相机的 WebSocket 端口转发到本地；
 浏览器会自己实现 TCP2USB 协议，把 USB 上的 8720 / 8721 端口当成 TCP 连接使用。
@@ -130,8 +130,17 @@ JSON 头包含 `time`、`audio`、`cookie`。程序用花括号配对找到 JSON
 
 默认启用“音量下键拍照”。连接相机后，按自拍杆的音量减键会调用同一套相机拍照流程；
 也可以取消勾选关闭。浏览器必须将 `AudioVolumeDown` / `VolumeDown` 按键事件交给页面，
-Android Chrome 或特定自拍杆可能仍会直接调节系统音量，此时请使用页面上的“相机拍照”按钮，
-或使用能向浏览器发送快门/键盘事件的遥控器。
+Android Chrome 或特定自拍杆可能仍会直接调节系统音量。
+
+### Daydream Controller 拍照
+
+点击“连接 Daydream”，在浏览器设备选择器中选择控制器并授权；连接后按控制器的 **App button**
+即可调用相机拍照流程，再次点击按钮可断开。实现基于 Web Bluetooth，使用 `0xfe55` 服务、
+`00000001-1000-1000-8000-00805f9b34fb` 输入特征值，并读取报告第 19 字节的 bit 2（App button）。
+
+需要支持 Web Bluetooth 的浏览器和 HTTPS/localhost 安全上下文。参考库
+[`mrdoob/daydream-controller.js`](https://github.com/mrdoob/daydream-controller.js) 提示，Google 后续固件
+更新后可能不再支持该 Web Bluetooth 协议；若连接失败或按键无反应，可能是控制器固件协议已变化。
 
 ### 从视频截图
 
