@@ -25,6 +25,7 @@ const els = {
   stopPreview: $("stop-preview"),
   photoDevice: $("photo-device"),
   photoLocal: $("photo-local"),
+  volumeShutter: $("volume-shutter"),
   recordFormat: $("record-format"),
   recordLocal: $("record-local"),
   recordCamera: $("record-camera"),
@@ -686,6 +687,34 @@ async function takeScreenshot() {
   toast("截图已保存");
 }
 
+function handleVolumeShutter(event) {
+  const isVolumeDown =
+    event.key === "AudioVolumeUp" ||
+    event.key === "VolumeUp" ||
+    event.code === "AudioVolumeUp" ||
+    event.keyCode === 174;
+  const target = event.target;
+  const isEditing =
+    target instanceof HTMLElement &&
+    target.closest("input, select, textarea, [contenteditable='true']");
+
+  if (
+    !isVolumeDown ||
+    event.repeat ||
+    !els.volumeShutter.checked ||
+    !state.camera ||
+    els.photoDevice.disabled ||
+    els.helpDialog.open ||
+    els.noSdDialog.open ||
+    isEditing
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+  takeDevicePhoto();
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  Local recording
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1142,6 +1171,7 @@ function bootstrap() {
     runAction(els.stopPreview, stopPreview)
   );
   els.photoDevice.addEventListener("click", takeDevicePhoto);
+  document.addEventListener("keydown", handleVolumeShutter);
   els.photoLocal.addEventListener("click", () =>
     runAction(els.photoLocal, takeScreenshot)
   );

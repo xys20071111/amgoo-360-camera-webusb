@@ -367,6 +367,11 @@ select {
   gap: 0.5rem;
 }
 
+.shutter-hint {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+}
+
 .sep {
   width: 1px;
   height: 1.6rem;

@@ -70,6 +70,10 @@
           <span class="sep" aria-hidden="true"></span>
           <button id="photo-device" class="btn" type="button" disabled>相机拍照</button>
           <button id="photo-local" class="btn" type="button" disabled>从视频截图</button>
+          <label class="check" for="volume-shutter">
+            <input id="volume-shutter" type="checkbox" checked aria-describedby="shutter-hint">
+            <span>音量下键拍照</span>
+          </label>
           <span class="sep" aria-hidden="true"></span>
           <label class="field inline" for="record-format">
             <span>本地录像格式</span>
@@ -81,6 +85,9 @@
           <button id="record-local" class="btn accent" type="button" disabled>开始录像</button>
           <button id="record-camera" class="btn" type="button" disabled>相机录像</button>
         </div>
+        <p id="shutter-hint" class="muted shutter-hint">
+          自拍杆音量键仅在浏览器把按键事件交给网页时可用；Android 若仍调节系统音量，请使用页面拍照按钮或支持快门键的遥控器。
+        </p>
       </section>
 
       <aside class="sidebar" aria-label="相机状态与控制">
